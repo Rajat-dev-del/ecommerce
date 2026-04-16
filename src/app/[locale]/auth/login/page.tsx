@@ -1,12 +1,44 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import type { AuthTokenResponse, LoginFormFields } from "@/interface/auth";
 
+/** Base URL for all Escuela JS REST API requests. */
 const API_BASE_URL = "https://api.escuelajs.co/api/v1";
 
+/** Submit event type derived from the form element props. */
+type FormSubmitEvent = Parameters<NonNullable<ComponentProps<"form">["onSubmit"]>>[0];
+
+/**
+ * Returns a string value from a form data entry.
+ *
+ * @param formData - Submitted form data collection.
+ * @param key - Name of the form field to read.
+ * @param trimValue - Whether the returned string should be trimmed.
+ * @returns The string field value, or an empty string for missing/file values.
+ */
+function getFormFieldValue(formData: FormData, key: string, trimValue = false): string {
+	const value = formData.get(key);
+
+	if (typeof value !== "string") {
+		return "";
+	}
+
+	return trimValue ? value.trim() : value;
+}
+
+/**
+ * Login page component.
+ *
+ * Renders a sign-in form that authenticates the user against the Escuela JS
+ * API. On success the access and refresh tokens are persisted to
+ * `localStorage` and the user is redirected to the locale home page.
+ *
+ * @returns The full-page login form UI.
+ */
 export default function LoginPage() {
 	const t = useTranslations("auth.login");
 	const locale = useLocale();
@@ -14,14 +46,25 @@ export default function LoginPage() {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [error, setError] = useState("");
 
-	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+	/**
+	 * Handles login form submission.
+	 *
+	 * Reads `email` and `password` from the form, posts them to the
+	 * `/auth/login` endpoint, stores the returned tokens in `localStorage`,
+	 * and navigates to the locale root on success.
+	 *
+	 * @param event - The native form submit event.
+	 */
+	async function handleSubmit(event: FormSubmitEvent) {
 		event.preventDefault();
 		setError("");
 		setIsSubmitting(true);
 
 		const formData = new FormData(event.currentTarget);
-		const email = String(formData.get("email") || "").trim();
-		const password = String(formData.get("password") || "");
+		const credentials: LoginFormFields = {
+			email: getFormFieldValue(formData, "email", true),
+			password: getFormFieldValue(formData, "password"),
+		};
 
 		try {
 			const response = await fetch(`${API_BASE_URL}/auth/login`, {
@@ -29,7 +72,7 @@ export default function LoginPage() {
 				headers: {
 					"Content-Type": "application/json",
 				},
-				body: JSON.stringify({ email, password }),
+				body: JSON.stringify(credentials),
 			});
 
 			if (!response.ok) {
@@ -38,10 +81,7 @@ export default function LoginPage() {
 				return;
 			}
 
-			const data = (await response.json()) as {
-				access_token?: string;
-				refresh_token?: string;
-			};
+			const data = (await response.json()) as AuthTokenResponse;
 
 			if (!data.access_token) {
 				setError(t("apiError"));
@@ -53,7 +93,7 @@ export default function LoginPage() {
 			if (data.refresh_token) {
 				localStorage.setItem("auth_refresh_token", data.refresh_token);
 			}
-			localStorage.setItem("auth_user_email", email);
+			localStorage.setItem("auth_user_email", credentials.email);
 			router.push(`/${locale}`);
 		} catch {
 			setError(t("apiError"));

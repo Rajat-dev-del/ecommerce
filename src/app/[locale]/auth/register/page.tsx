@@ -1,13 +1,51 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import type { AuthTokenResponse, RegisterFormFields } from "@/interface/auth";
 
+/** Base URL for all Escuela JS REST API requests. */
 const API_BASE_URL = "https://api.escuelajs.co/api/v1";
+
+/**
+ * Regex that enforces an alphanumeric-only password constraint.
+ * Matches strings containing only ASCII letters (a–z, A–Z) and digits (0–9).
+ */
 const ALPHANUMERIC_PASSWORD = /^[A-Za-z0-9]+$/;
 
+/** Submit event type derived from the form element props. */
+type FormSubmitEvent = Parameters<NonNullable<ComponentProps<"form">["onSubmit"]>>[0];
+
+/**
+ * Returns a string value from a form data entry.
+ *
+ * @param formData - Submitted form data collection.
+ * @param key - Name of the form field to read.
+ * @param trimValue - Whether the returned string should be trimmed.
+ * @returns The string field value, or an empty string for missing/file values.
+ */
+function getFormFieldValue(formData: FormData, key: string, trimValue = false): string {
+	const value = formData.get(key);
+
+	if (typeof value !== "string") {
+		return "";
+	}
+
+	return trimValue ? value.trim() : value;
+}
+
+/**
+ * Registration page component.
+ *
+ * Renders a sign-up form that creates a new user account via the Escuela JS
+ * API, immediately logs in with the new credentials, and stores the returned
+ * tokens together with basic profile data in `localStorage`.
+ * The user is then redirected to the locale home page.
+ *
+ * @returns The full-page registration form UI.
+ */
 export default function RegisterPage() {
 	const t = useTranslations("auth.register");
 	const locale = useLocale();
@@ -15,26 +53,38 @@ export default function RegisterPage() {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [error, setError] = useState("");
 
-	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+	/**
+	 * Handles registration form submission.
+	 *
+	 * Validates the password format and confirmation match client-side,
+	 * then calls `POST /users/` to create the account followed by
+	 * `POST /auth/login` to obtain tokens. Stores tokens and profile
+	 * data in `localStorage` before navigating to the locale root.
+	 *
+	 * @param event - The native form submit event.
+	 */
+	async function handleSubmit(event: FormSubmitEvent) {
 		event.preventDefault();
 		setError("");
 		setIsSubmitting(true);
 
 		const formData = new FormData(event.currentTarget);
-		const firstName = String(formData.get("firstName") || "").trim();
-		const lastName = String(formData.get("lastName") || "").trim();
-		const email = String(formData.get("email") || "").trim();
-		const password = String(formData.get("password") || "");
-		const confirmPassword = String(formData.get("confirmPassword") || "");
-		const address = String(formData.get("address") || "").trim();
+		const formValues: RegisterFormFields = {
+			firstName: getFormFieldValue(formData, "firstName", true),
+			lastName: getFormFieldValue(formData, "lastName", true),
+			email: getFormFieldValue(formData, "email", true),
+			password: getFormFieldValue(formData, "password"),
+			confirmPassword: getFormFieldValue(formData, "confirmPassword"),
+			address: getFormFieldValue(formData, "address", true),
+		};
 
-		if (!ALPHANUMERIC_PASSWORD.test(password)) {
+		if (!ALPHANUMERIC_PASSWORD.test(formValues.password)) {
 			setError(t("passwordFormat"));
 			setIsSubmitting(false);
 			return;
 		}
 
-		if (password !== confirmPassword) {
+		if (formValues.password !== formValues.confirmPassword) {
 			setError(t("passwordMismatch"));
 			setIsSubmitting(false);
 			return;
@@ -47,10 +97,10 @@ export default function RegisterPage() {
 					"Content-Type": "application/json",
 				},
 				body: JSON.stringify({
-					name: `${firstName} ${lastName}`.trim(),
-					email,
-					password,
-					avatar: `https://i.pravatar.cc/150?u=${encodeURIComponent(email)}`,
+					name: `${formValues.firstName} ${formValues.lastName}`.trim(),
+					email: formValues.email,
+					password: formValues.password,
+					avatar: `https://i.pravatar.cc/150?u=${encodeURIComponent(formValues.email)}`,
 				}),
 			});
 
@@ -65,7 +115,7 @@ export default function RegisterPage() {
 				headers: {
 					"Content-Type": "application/json",
 				},
-				body: JSON.stringify({ email, password }),
+				body: JSON.stringify({ email: formValues.email, password: formValues.password }),
 			});
 
 			if (!loginResponse.ok) {
@@ -74,10 +124,7 @@ export default function RegisterPage() {
 				return;
 			}
 
-			const data = (await loginResponse.json()) as {
-				access_token?: string;
-				refresh_token?: string;
-			};
+			const data = (await loginResponse.json()) as AuthTokenResponse;
 
 			if (!data.access_token) {
 				setError(t("apiError"));
@@ -89,9 +136,9 @@ export default function RegisterPage() {
 			if (data.refresh_token) {
 				localStorage.setItem("auth_refresh_token", data.refresh_token);
 			}
-			localStorage.setItem("auth_user_email", email);
-			localStorage.setItem("auth_user_name", `${firstName} ${lastName}`.trim());
-			localStorage.setItem("auth_user_address", address);
+			localStorage.setItem("auth_user_email", formValues.email);
+			localStorage.setItem("auth_user_name", `${formValues.firstName} ${formValues.lastName}`.trim());
+			localStorage.setItem("auth_user_address", formValues.address);
 
 			router.push(`/${locale}`);
 		} catch {

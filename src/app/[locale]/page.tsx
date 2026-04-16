@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from 'next-intl';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 export default function Home() {
@@ -40,7 +39,7 @@ export default function Home() {
   }
 
   return (
-    <div className="p-8">
+    <main id="home" className="p-8">
       <div className="mb-6 flex items-center justify-between gap-4">
         <LanguageSwitcher />
         <button
@@ -57,20 +56,30 @@ export default function Home() {
       
       <nav className="mb-8">
         <ul className="flex gap-6">
-          <li><a href="#" className="text-blue-600 hover:underline">{t('navigation.home')}</a></li>
+          <li><a href="#home" className="text-blue-600 hover:underline">{t('navigation.home')}</a></li>
           <li>
             <Link href={`/${locale}/products`} className="text-blue-600 hover:underline">
               {t('navigation.products')}
             </Link>
           </li>
-          <li><a href="#" className="text-blue-600 hover:underline">{t('navigation.about')}</a></li>
-          <li><a href="#" className="text-blue-600 hover:underline">{t('navigation.contact')}</a></li>
+          <li><a href="#about" className="text-blue-600 hover:underline">{t('navigation.about')}</a></li>
+          <li><a href="#contact" className="text-blue-600 hover:underline">{t('navigation.contact')}</a></li>
         </ul>
       </nav>
 
       <div className="bg-green-100 p-4 rounded-lg">
         <p className="text-green-800">{t('common.welcome')}</p>
       </div>
-    </div>
+
+      <section id="about" className="mt-8 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-2xl font-semibold text-slate-900">{t('navigation.about')}</h2>
+        <p className="mt-2 text-slate-600">{t('header.tagline')}</p>
+      </section>
+
+      <section id="contact" className="mt-6 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-2xl font-semibold text-slate-900">{t('navigation.contact')}</h2>
+        <p className="mt-2 text-slate-600">support@example.com</p>
+      </section>
+    </main>
   );
 }
