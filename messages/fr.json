@@ -1,0 +1,62 @@
+{
+  "header": {
+    "title": "Bienvenue dans Notre Magasin",
+    "tagline": "Les meilleurs produits à des prix avantageux"
+  },
+  "navigation": {
+    "home": "Accueil",
+    "products": "Produits",
+    "about": "À Propos",
+    "contact": "Contact"
+  },
+  "common": {
+    "welcome": "Bienvenue",
+    "goodbye": "Au revoir",
+    "loading": "Chargement...",
+    "error": "Une erreur s'est produite",
+    "success": "Succès!"
+  },
+  "auth": {
+    "login": {
+      "label": "Espace Membre",
+      "title": "Connectez-vous a votre compte",
+      "subtitle": "Utilisez votre email et votre mot de passe pour continuer.",
+      "emailLabel": "Email",
+      "emailPlaceholder": "vous@exemple.com",
+      "passwordLabel": "Mot de passe",
+      "passwordPlaceholder": "Entrez votre mot de passe",
+      "forgotPassword": "Mot de passe oublie ?",
+      "submit": "Se connecter",
+      "submitting": "Connexion en cours...",
+      "invalidCredentials": "Email ou mot de passe invalide.",
+      "apiError": "Connexion impossible pour le moment. Veuillez reessayer.",
+      "noAccount": "Vous n'avez pas de compte ?",
+      "createAccount": "Creez-en un"
+    },
+    "register": {
+      "label": "Creer un compte",
+      "title": "Inscrivez-vous pour commencer",
+      "subtitle": "Completez vos informations ci-dessous pour creer votre compte.",
+      "firstNameLabel": "Prenom",
+      "firstNamePlaceholder": "Jean",
+      "lastNameLabel": "Nom",
+      "lastNamePlaceholder": "Dupont",
+      "emailLabel": "Email",
+      "emailPlaceholder": "vous@exemple.com",
+      "passwordLabel": "Mot de passe",
+      "passwordPlaceholder": "Entrez votre mot de passe",
+      "passwordRule": "Utilisez uniquement des lettres et des chiffres.",
+      "confirmPasswordLabel": "Confirmer le mot de passe",
+      "confirmPasswordPlaceholder": "Saisissez a nouveau votre mot de passe",
+      "addressLabel": "Adresse",
+      "addressPlaceholder": "Rue, ville, region, code postal",
+      "submit": "Creer un compte",
+      "submitting": "Creation du compte en cours...",
+      "passwordFormat": "Le mot de passe doit contenir uniquement des lettres et des chiffres.",
+      "passwordMismatch": "Le mot de passe et sa confirmation ne correspondent pas.",
+      "apiError": "Creation du compte impossible pour le moment. Veuillez reessayer.",
+      "alreadyAccount": "Vous avez deja un compte ?",
+      "signIn": "Se connecter"
+    }
+  }
+}

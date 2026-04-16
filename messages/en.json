@@ -1,0 +1,62 @@
+{
+  "header": {
+    "title": "Welcome to Our Store",
+    "tagline": "Best products at great prices"
+  },
+  "navigation": {
+    "home": "Home",
+    "products": "Products",
+    "about": "About Us",
+    "contact": "Contact"
+  },
+  "common": {
+    "welcome": "Welcome",
+    "goodbye": "Goodbye",
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "success": "Success!"
+  },
+  "auth": {
+    "login": {
+      "label": "Member Access",
+      "title": "Sign in to your account",
+      "subtitle": "Use your email and password to continue.",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "forgotPassword": "Forgot password?",
+      "submit": "Sign in",
+      "submitting": "Signing in...",
+      "invalidCredentials": "Invalid email or password.",
+      "apiError": "Unable to login right now. Please try again.",
+      "noAccount": "Don't have an account?",
+      "createAccount": "Create one"
+    },
+    "register": {
+      "label": "Create Account",
+      "title": "Sign up to get started",
+      "subtitle": "Complete your details below to create your account.",
+      "firstNameLabel": "First name",
+      "firstNamePlaceholder": "John",
+      "lastNameLabel": "Last name",
+      "lastNamePlaceholder": "Doe",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "passwordRule": "Use only letters and numbers.",
+      "confirmPasswordLabel": "Confirm password",
+      "confirmPasswordPlaceholder": "Re-enter your password",
+      "addressLabel": "Address",
+      "addressPlaceholder": "Street, city, state, postal code",
+      "submit": "Create account",
+      "submitting": "Creating account...",
+      "passwordFormat": "Password must contain only letters and numbers.",
+      "passwordMismatch": "Password and confirm password do not match.",
+      "apiError": "Unable to create account right now. Please try again.",
+      "alreadyAccount": "Already have an account?",
+      "signIn": "Sign in"
+    }
+  }
+}
