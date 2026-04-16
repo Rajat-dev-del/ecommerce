@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ProductDetail } from "@/interface/products";
 import Review from "@/components/Review";
+import { QuantitySelector } from "@/components/QuantitySelector";
 
 /**
  * Fetches a single product by id from the DummyJSON API.
@@ -13,9 +14,12 @@ import Review from "@/components/Review";
  */
 async function getProduct(productId: string): Promise<ProductDetail> {
   try {
-    const response = await fetch(`https://dummyjson.com/products/${productId}`, {
-      next: { revalidate: 300 },
-    });
+    const response = await fetch(
+      `https://dummyjson.com/products/${productId}`,
+      {
+        next: { revalidate: 300 },
+      },
+    );
 
     if (response.status === 404) {
       notFound();
@@ -47,10 +51,12 @@ export default async function ProductDetailPage({
 }>) {
   const { id, locale } = await params;
   const product = await getProduct(id);
-  const galleryImages = product.images?.length ? product.images : [product.thumbnail];
+  const galleryImages = product.images?.length
+    ? product.images
+    : [product.thumbnail];
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-6 py-10">
+    <main className="mx-auto w-full px-6 py-10 bg-white bg-white">
       <Link
         href={`/${locale}/products`}
         className="inline-flex items-center text-sm font-medium text-cyan-700 transition hover:text-cyan-900"
@@ -78,46 +84,64 @@ export default async function ProductDetailPage({
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cyan-700">
               {product.category}
             </p>
-            <h1 className="mt-3 text-4xl font-black text-slate-900">{product.title}</h1>
-            <p className="mt-4 text-base leading-7 text-slate-600">{product.description}</p>
+            <h1 className="mt-3 text-4xl font-black text-slate-900">
+              {product.title}
+            </h1>
+            <p className="mt-4 text-base leading-7 text-slate-600">
+              {product.description}
+            </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-2xl bg-emerald-50 p-4">
               <p className="text-sm text-emerald-700">Price</p>
-              <p className="mt-1 text-3xl font-bold text-emerald-800">${product.price}</p>
+              <p className="mt-1 text-3xl font-bold text-emerald-800">
+                ${product.price}
+              </p>
             </div>
 
             <div className="rounded-2xl bg-amber-50 p-4">
               <p className="text-sm text-amber-700">Rating</p>
-              <p className="mt-1 text-3xl font-bold text-amber-800">{product.rating}</p>
+              <p className="mt-1 text-3xl font-bold text-amber-800">
+                {product.rating}
+              </p>
             </div>
 
             <div className="rounded-2xl bg-slate-50 p-4">
               <p className="text-sm text-slate-500">Brand</p>
-              <p className="mt-1 text-lg font-semibold text-slate-900">{product.brand ?? "Unknown"}</p>
+              <p className="mt-1 text-lg font-semibold text-slate-900">
+                {product.brand ?? "Unknown"}
+              </p>
             </div>
 
             <div className="rounded-2xl bg-slate-50 p-4">
               <p className="text-sm text-slate-500">Stock</p>
-              <p className="mt-1 text-lg font-semibold text-slate-900">{product.stock ?? "N/A"}</p>
+              <p className="mt-1 text-lg font-semibold text-slate-900">
+                {product.stock ?? "N/A"}
+              </p>
             </div>
 
             <div className="rounded-2xl bg-slate-50 p-4 sm:col-span-2">
               <p className="text-sm text-slate-500">Discount</p>
               <p className="mt-1 text-lg font-semibold text-slate-900">
-                {product.discountPercentage ? `${product.discountPercentage}% off` : "No active discount"}
+                {product.discountPercentage
+                  ? `${product.discountPercentage}% off`
+                  : "No active discount"}
               </p>
             </div>
 
             <div className="rounded-2xl bg-slate-50 p-4">
               <p className="text-sm text-slate-500">SKU</p>
-              <p className="mt-1 text-lg font-semibold text-slate-900">{product.sku ?? "N/A"}</p>
+              <p className="mt-1 text-lg font-semibold text-slate-900">
+                {product.sku ?? "N/A"}
+              </p>
             </div>
 
             <div className="rounded-2xl bg-slate-50 p-4">
               <p className="text-sm text-slate-500">Weight</p>
-              <p className="mt-1 text-lg font-semibold text-slate-900">{product.weight ?? "N/A"}</p>
+              <p className="mt-1 text-lg font-semibold text-slate-900">
+                {product.weight ?? "N/A"}
+              </p>
             </div>
 
             <div className="rounded-2xl bg-slate-50 p-4 sm:col-span-2">
@@ -140,7 +164,9 @@ export default async function ProductDetailPage({
                     </span>
                   ))
                 ) : (
-                  <span className="text-sm text-slate-600">No tags available</span>
+                  <span className="text-sm text-slate-600">
+                    No tags available
+                  </span>
                 )}
               </div>
             </div>
@@ -148,22 +174,25 @@ export default async function ProductDetailPage({
             <div className="rounded-2xl bg-slate-50 p-4 sm:col-span-2">
               <p className="text-sm text-slate-500">Dimensions</p>
               <p className="mt-1 text-lg font-semibold text-slate-900">
-                Width: {product.dimensions?.width ?? "N/A"} | Height: {product.dimensions?.height ?? "N/A"} |
-                Depth: {product.dimensions?.depth ?? "N/A"}
+                Width: {product.dimensions?.width ?? "N/A"} | Height:{" "}
+                {product.dimensions?.height ?? "N/A"} | Depth:{" "}
+                {product.dimensions?.depth ?? "N/A"}
               </p>
             </div>
 
             <div className="rounded-2xl bg-slate-50 p-4 sm:col-span-2">
               <p className="text-sm text-slate-500">Warranty Information</p>
               <p className="mt-1 text-lg font-semibold text-slate-900">
-                {product.warrantyInformation ?? "No warranty information available"}
+                {product.warrantyInformation ??
+                  "No warranty information available"}
               </p>
             </div>
 
             <div className="rounded-2xl bg-slate-50 p-4 sm:col-span-2">
               <p className="text-sm text-slate-500">Shipping Information</p>
               <p className="mt-1 text-lg font-semibold text-slate-900">
-                {product.shippingInformation ?? "No shipping information available"}
+                {product.shippingInformation ??
+                  "No shipping information available"}
               </p>
             </div>
 
@@ -176,27 +205,14 @@ export default async function ProductDetailPage({
 
             <div className="rounded-2xl bg-slate-50 p-4">
               <p className="text-sm text-slate-500">Return Policy</p>
-              <p className="mt-1 text-lg font-semibold text-slate-900">{product.returnPolicy ?? "N/A"}</p>
+              <p className="mt-1 text-lg font-semibold text-slate-900">
+                {product.returnPolicy ?? "N/A"}
+              </p>
             </div>
 
-            <div className="rounded-2xl bg-slate-50 p-4 sm:col-span-2">
-              <p className="text-sm text-slate-500">Meta</p>
-              <div className="mt-1 space-y-1 text-sm text-slate-700">
-                <p>Created At: {product.meta?.createdAt ?? "N/A"}</p>
-                <p>Updated At: {product.meta?.updatedAt ?? "N/A"}</p>
-                <p>Barcode: {product.meta?.barcode ?? "N/A"}</p>
-              </div>
-              {product.meta?.qrCode ? (
-                <div className="mt-3">
-                  <Image
-                    src={product.meta.qrCode}
-                    alt={`${product.title} qr code`}
-                    width={96}
-                    height={96}
-                    className="rounded-md border border-slate-200"
-                  />
-                </div>
-              ) : null}
+            {/* Quantity Selector */}
+            <div className="rounded-2xl bg-blue-50 p-4 sm:col-span-2">
+              <QuantitySelector product={product} stock={product.stock ?? 0} />
             </div>
           </div>
         </div>
@@ -206,7 +222,10 @@ export default async function ProductDetailPage({
         <h2 className="text-2xl font-bold text-slate-900">Images</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {galleryImages.map((imageUrl, index) => (
-            <div key={`${imageUrl}-${index}`} className="overflow-hidden rounded-xl border border-slate-200">
+            <div
+              key={`${imageUrl}-${index}`}
+              className="overflow-hidden rounded-xl border border-slate-200"
+            >
               <Image
                 src={imageUrl}
                 alt={`${product.title} image ${index + 1}`}

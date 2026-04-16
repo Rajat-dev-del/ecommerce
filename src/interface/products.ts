@@ -146,4 +146,10 @@ export interface ReviewProps {
 export interface ProductsResponse {
   /** Array of product objects returned for the current page/query. */
   products: Product[];
+  /** Total number of products available (not paginated). */
+  total: number;
+  /** Number of products skipped from the beginning. */
+  skip: number;
+  /** Number of products returned per page. */
+  limit: number;
 }

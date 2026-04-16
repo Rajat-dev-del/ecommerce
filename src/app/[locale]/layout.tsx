@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { NextIntlClientProvider } from 'next-intl';
+import { NextIntlClientProvider } from "next-intl";
 import "./globals.css";
-import en from '../../../messages/en.json';
-import fr from '../../../messages/fr.json';
+import en from "../../../messages/en.json";
+import fr from "../../../messages/fr.json";
+import { Header } from "@/components/Header";
 
 const messages: { [key: string]: any } = { en, fr };
 
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 export async function generateStaticParams() {
-  return [{ locale: 'en' }, { locale: 'fr' }];
+  return [{ locale: "en" }, { locale: "fr" }];
 }
 
 export default async function LocaleLayout({
@@ -34,15 +35,17 @@ export default async function LocaleLayout({
   params: Promise<{ locale: string }>;
 }>) {
   const { locale } = await params;
-  const localeMessages = messages[locale as keyof typeof messages] || messages.en;
+  const localeMessages =
+    messages[locale as keyof typeof messages] || messages.en;
 
   return (
     <html
       lang={locale}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-white">
         <NextIntlClientProvider locale={locale} messages={localeMessages}>
+          <Header locale={locale} />
           {children}
         </NextIntlClientProvider>
       </body>
